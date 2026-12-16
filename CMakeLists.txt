@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.5)
-project(whi_nav2_following)
+project(whi_nav2_following_server)
 
 find_package(ament_cmake REQUIRED)
 find_package(angles REQUIRED)
@@ -59,7 +59,7 @@ ament_target_dependencies(${executable_name}
   ${dependencies}
 )
 
-rclcpp_components_register_nodes(${library_name} "whi_nav2_following::FollowingServer")
+rclcpp_components_register_nodes(${library_name} "whi_nav2_following_server::FollowingServer")
 
 install(TARGETS ${library_name}
   EXPORT ${PROJECT_NAME}

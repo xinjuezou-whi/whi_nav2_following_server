@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>whi_nav2_following</name>
+  <name>whi_nav2_following_server</name>
   <version>0.0.1</version>
   <description>A Task Server for dynamic following object</description>
   <maintainer email="ajtudela@gmail.com">Alberto Tudela</maintainer>

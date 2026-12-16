@@ -35,10 +35,10 @@
 
 #include <whi_interfaces/action/follow_object.hpp>
 
-namespace whi_nav2_following
+namespace whi_nav2_following_server
 {
 	/**
-	 * @class whi_nav2_following::FollowingServer
+	 * @class whi_nav2_following_server::FollowingServer
 	 * @brief An action server which implements a dynamic following behavior
 	 */
 	class FollowingServer : public nav2_util::LifecycleNode
@@ -48,13 +48,13 @@ namespace whi_nav2_following
 		using FollowingActionServer = nav2_util::SimpleActionServer<FollowObject>;
 
 		/**
-		 * @brief A constructor for whi_nav2_following::FollowingServer
+		 * @brief A constructor for whi_nav2_following_server::FollowingServer
 		 * @param options Additional options to control creation of the node.
 		 */
 		explicit FollowingServer(const rclcpp::NodeOptions &options = rclcpp::NodeOptions());
 
 		/**
-		 * @brief A destructor for whi_nav2_following::FollowingServer
+		 * @brief A destructor for whi_nav2_following_server::FollowingServer
 		 */
 		~FollowingServer() = default;
 
@@ -278,4 +278,4 @@ namespace whi_nav2_following
 		std::shared_ptr<tf2_ros::Buffer> tf2_buffer_;
 		std::unique_ptr<tf2_ros::TransformListener> tf2_listener_;
 	};
-} // namespace whi_nav2_following
+} // namespace whi_nav2_following_server

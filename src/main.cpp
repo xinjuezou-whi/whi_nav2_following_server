@@ -14,13 +14,18 @@
 
 #include <memory>
 
-#include "whi_nav2_following/following_server.hpp"
+#include "whi_nav2_following_server/following_server.hpp"
 #include "rclcpp/rclcpp.hpp"
 
 int main(int argc, char ** argv)
 {
   rclcpp::init(argc, argv);
-  auto node = std::make_shared<whi_nav2_following::FollowingServer>();
+
+	/// node version and copyright announcement
+	std::cout << "\nWHI nav2 following server VERSION 00.00.1" << std::endl;
+	std::cout << "Copyright © 2026-2027 Wheel Hub Intelligent Co.,Ltd. All rights reserved\n" << std::endl;
+
+  auto node = std::make_shared<whi_nav2_following_server::FollowingServer>();
   rclcpp::spin(node->get_node_base_interface());
   rclcpp::shutdown();
 

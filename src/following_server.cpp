@@ -12,7 +12,7 @@
 // WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 // See the License for the specific language governing permissions and
 // limitations under the License.
-#include "whi_nav2_following/following_server.hpp"
+#include "whi_nav2_following_server/following_server.hpp"
 
 #include "angles/angles.h"
 #include "opennav_docking_core/docking_exceptions.hpp"
@@ -25,7 +25,7 @@ using namespace std::chrono_literals;
 using rcl_interfaces::msg::ParameterType;
 using std::placeholders::_1;
 
-namespace whi_nav2_following
+namespace whi_nav2_following_server
 {
 	FollowingServer::FollowingServer(const rclcpp::NodeOptions &options)
 		: nav2_util::LifecycleNode("whi_nav2_following_server", "", options)
@@ -126,6 +126,9 @@ namespace whi_nav2_following
 		static_timer_initialized_ = false;
 		static_object_start_time_ = rclcpp::Time(0);
 
+		RCLCPP_INFO(get_logger(),
+			"\033[1;32m WHI nav2 following server is configured successfully \033[0m");
+
 		return nav2_util::CallbackReturn::SUCCESS;
 	}
 
@@ -174,6 +177,7 @@ namespace whi_nav2_following
 	FollowingServer::on_cleanup(const rclcpp_lifecycle::State & /*state*/)
 	{
 		RCLCPP_INFO(get_logger(), "Cleaning up %s", get_name());
+
 		tf2_buffer_.reset();
 		following_action_server_.reset();
 		controller_.reset();
@@ -187,6 +191,7 @@ namespace whi_nav2_following
 	FollowingServer::on_shutdown(const rclcpp_lifecycle::State &)
 	{
 		RCLCPP_INFO(get_logger(), "Shutting down %s", get_name());
+
 		return nav2_util::CallbackReturn::SUCCESS;
 	}
 
@@ -851,11 +856,11 @@ namespace whi_nav2_following
 		return result;
 	}
 
-} // namespace whi_nav2_following
+} // namespace whi_nav2_following_server
 
 #include "rclcpp_components/register_node_macro.hpp"
 
 // Register the component with class_loader.
 // This acts as a sort of entry point, allowing the component to be discoverable when its library
 // is being loaded into a running process.
-RCLCPP_COMPONENTS_REGISTER_NODE(whi_nav2_following::FollowingServer)
+RCLCPP_COMPONENTS_REGISTER_NODE(whi_nav2_following_server::FollowingServer)
