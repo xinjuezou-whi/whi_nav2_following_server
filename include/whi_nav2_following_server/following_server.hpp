@@ -256,26 +256,27 @@ namespace whi_nav2_following_server
 		rclcpp::Time action_start_time_;
 
 		// Subscribe to the dynamic pose
-		rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr dynamic_pose_sub_;
+		rclcpp::Subscription<geometry_msgs::msg::PoseStamped>::SharedPtr dynamic_pose_sub_{ nullptr };
 
 		// Publish the filtered dynamic pose
-		rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::PoseStamped>::SharedPtr
-			filtered_dynamic_pose_pub_;
+		rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::PoseStamped>::SharedPtr filtered_dynamic_pose_pub_{ nullptr };
 
 		// Latest message
 		geometry_msgs::msg::PoseStamped detected_dynamic_pose_;
 
 		// Filtering of detected poses
-		std::unique_ptr<opennav_docking::PoseFilter> filter_;
-		double detection_timeout_;
+		std::unique_ptr<opennav_docking::PoseFilter> filter_{ nullptr };
+		double detection_timeout_{ 0.0 };
 
-		rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::Twist>::SharedPtr vel_publisher_;
-		std::unique_ptr<nav_2d_utils::OdomSubscriber> odom_sub_;
-		std::unique_ptr<FollowingActionServer> following_action_server_;
+		using Twist = geometry_msgs::msg::TwistStamped;
+		rclcpp_lifecycle::LifecyclePublisher<Twist>::SharedPtr vel_publisher_{ nullptr };
+		rclcpp_lifecycle::LifecyclePublisher<geometry_msgs::msg::Twist>::SharedPtr vel_publisher_unstamped_{ nullptr };
+		std::unique_ptr<nav_2d_utils::OdomSubscriber> odom_sub_{ nullptr };
+		std::unique_ptr<FollowingActionServer> following_action_server_{ nullptr };
 
-		std::unique_ptr<opennav_docking::Controller> controller_;
+		std::unique_ptr<opennav_docking::Controller> controller_{ nullptr };
 
-		std::shared_ptr<tf2_ros::Buffer> tf2_buffer_;
-		std::unique_ptr<tf2_ros::TransformListener> tf2_listener_;
+		std::shared_ptr<tf2_ros::Buffer> tf2_buffer_{ nullptr };
+		std::unique_ptr<tf2_ros::TransformListener> tf2_listener_{ nullptr };
 	};
 } // namespace whi_nav2_following_server

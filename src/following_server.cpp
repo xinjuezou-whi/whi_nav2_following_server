@@ -33,6 +33,7 @@ namespace whi_nav2_following_server
 		RCLCPP_INFO(get_logger(), "Creating %s", get_name());
 
 		declare_parameter("controller_frequency", 50.0);
+		declare_parameter("use_stamped_vel", true);
 		declare_parameter("detection_timeout", 2.0);
 		declare_parameter("rotate_to_object_timeout", 10.0);
 		declare_parameter("static_object_timeout", -1.0);
@@ -58,6 +59,8 @@ namespace whi_nav2_following_server
 		auto node = shared_from_this();
 
 		get_parameter("controller_frequency", controller_frequency_);
+		bool use_stamped = true;
+		get_parameter("use_stamped_vel", use_stamped);
 		get_parameter("detection_timeout", detection_timeout_);
 		get_parameter("rotate_to_object_timeout", rotate_to_object_timeout_);
 		get_parameter("static_object_timeout", static_object_timeout_);
@@ -73,7 +76,14 @@ namespace whi_nav2_following_server
 		get_parameter("transform_tolerance", transform_tolerance_);
 		RCLCPP_INFO(get_logger(), "Controller frequency set to %.4fHz", controller_frequency_);
 
-		vel_publisher_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 1);
+		if (use_stamped)
+		{
+			vel_publisher_ = create_publisher<Twist>("cmd_vel", 1);
+		}
+		else
+		{
+			vel_publisher_unstamped_ = create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 1);
+		}
 		tf2_buffer_ = std::make_shared<tf2_ros::Buffer>(node->get_clock());
 
 		// Create odom subscriber for backward blind docking
@@ -140,7 +150,14 @@ namespace whi_nav2_following_server
 		auto node = shared_from_this();
 
 		tf2_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf2_buffer_, this, true);
-		vel_publisher_->on_activate();
+		if (vel_publisher_)
+		{
+			vel_publisher_->on_activate();
+		}
+		else
+		{
+			vel_publisher_unstamped_->on_activate();
+		}
 		filtered_dynamic_pose_pub_->on_activate();
 		following_action_server_->activate();
 
@@ -160,7 +177,14 @@ namespace whi_nav2_following_server
 		RCLCPP_INFO(get_logger(), "Deactivating %s", get_name());
 
 		following_action_server_->deactivate();
-		vel_publisher_->on_deactivate();
+		if (vel_publisher_)
+		{
+			vel_publisher_->on_deactivate();
+		}
+		else
+		{
+			vel_publisher_unstamped_->on_deactivate();
+		}
 		filtered_dynamic_pose_pub_->on_deactivate();
 
 		remove_on_set_parameters_callback(dyn_params_handler_.get());
@@ -181,7 +205,14 @@ namespace whi_nav2_following_server
 		tf2_buffer_.reset();
 		following_action_server_.reset();
 		controller_.reset();
-		vel_publisher_.reset();
+		if (vel_publisher_)
+		{
+			vel_publisher_.reset();
+		}
+		else
+		{
+			vel_publisher_unstamped_.reset();
+		}
 		filtered_dynamic_pose_pub_.reset();
 		odom_sub_.reset();
 		return nav2_util::CallbackReturn::SUCCESS;
@@ -482,12 +513,20 @@ namespace whi_nav2_following_server
 			}
 
 			// Compute and publish controls
-			geometry_msgs::msg::Twist command;
-			if (!controller_->computeVelocityCommand(target_pose.pose, command, true, false))
+			Twist command;
+			if (!controller_->computeVelocityCommand(target_pose.pose, command.twist, true, false))
 			{
 				throw opennav_docking_core::FailedToControl("Failed to get control");
 			}
-			vel_publisher_->publish(command);
+			if (vel_publisher_)
+			{
+				command.header.stamp = this->now();
+				vel_publisher_->publish(command);
+			}
+			else
+			{
+				vel_publisher_unstamped_->publish(command.twist);
+			}
 
 			loop_rate.sleep();
 		}
@@ -573,10 +612,20 @@ namespace whi_nav2_following_server
 				geometry_msgs::msg::Twist current_vel;
 				current_vel.angular.z = odom_sub_->getTwist().theta;
 
-				auto command = controller_->computeRotateToHeadingCommand(
+				auto commandUnstamped = controller_->computeRotateToHeadingCommand(
 					angular_distance_to_heading, current_vel, dt);
 
-				vel_publisher_->publish(command);
+				if (vel_publisher_)
+				{
+					Twist command;
+					command.header.stamp = this->now();
+					command.twist = commandUnstamped;
+					vel_publisher_->publish(command);
+				}
+				else
+				{
+					vel_publisher_unstamped_->publish(commandUnstamped);
+				}
 
 				if (this->now() - start > timeout)
 				{
@@ -593,7 +642,14 @@ namespace whi_nav2_following_server
 
 	void FollowingServer::publishZeroVelocity()
 	{
-		vel_publisher_->publish(geometry_msgs::msg::Twist());
+		if (vel_publisher_)
+		{
+			vel_publisher_->publish(Twist());
+		}
+		else
+		{
+			vel_publisher_unstamped_->publish(geometry_msgs::msg::Twist());
+		}
 	}
 
 	void FollowingServer::publishFollowingFeedback(uint16_t state)
