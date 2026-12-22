@@ -22,7 +22,7 @@ int main(int argc, char ** argv)
   rclcpp::init(argc, argv);
 
 	/// node version and copyright announcement
-	std::cout << "\nWHI nav2 following server VERSION 00.01.1" << std::endl;
+	std::cout << "\nWHI nav2 following server VERSION 00.01.2" << std::endl;
 	std::cout << "Copyright © 2026-2027 Wheel Hub Intelligent Co.,Ltd. All rights reserved\n" << std::endl;
 
   auto node = std::make_shared<whi_nav2_following_server::FollowingServer>();

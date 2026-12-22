@@ -278,5 +278,7 @@ namespace whi_nav2_following_server
 
 		std::shared_ptr<tf2_ros::Buffer> tf2_buffer_{ nullptr };
 		std::unique_ptr<tf2_ros::TransformListener> tf2_listener_{ nullptr };
+
+		bool backward_{ false };
 	};
 } // namespace whi_nav2_following_server

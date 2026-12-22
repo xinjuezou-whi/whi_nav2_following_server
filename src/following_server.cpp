@@ -111,8 +111,7 @@ namespace whi_nav2_following_server
 		// Note: Collision detection is not supported in following server so we force it off
 		// and warn if the user has it enabled (from launch file or parameter file)
 		declare_parameter("controller.use_collision_detection", false);
-		controller_ =
-			std::make_unique<opennav_docking::Controller>(node, tf2_buffer_, fixed_frame_, base_frame_);
+		controller_ = std::make_unique<opennav_docking::Controller>(node, tf2_buffer_, fixed_frame_, base_frame_);
 
 		auto get_use_collision_detection = false;
 		get_parameter("controller.use_collision_detection", get_use_collision_detection);
@@ -514,7 +513,7 @@ namespace whi_nav2_following_server
 
 			// Compute and publish controls
 			Twist command;
-			if (!controller_->computeVelocityCommand(target_pose.pose, command.twist, true, false))
+			if (!controller_->computeVelocityCommand(target_pose.pose, command.twist, true, backward_))
 			{
 				throw opennav_docking_core::FailedToControl("Failed to get control");
 			}
@@ -729,6 +728,15 @@ namespace whi_nav2_following_server
 			double dx = detected.pose.position.x - robot_pose.pose.position.x;
 			double dy = detected.pose.position.y - robot_pose.pose.position.y;
 			double angle_to_target = std::atan2(dy, dx);
+			if (dx < 0.0) // handle backward case to avoid flipping the orientation by 180 degrees
+			{
+				angle_to_target += M_PI;
+				backward_ = true;
+			}
+			else
+			{
+				backward_ = false;
+			}
 			detected.pose.orientation = nav2_util::geometry_utils::orientationAroundZAxis(angle_to_target);
 		}
 
